@@ -2,132 +2,211 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
-// 4) Structs: Define the structure of a Quiz Question
+//////////////////////////////////////////////////////////////
+// 1️⃣ STRUCT DEFINITIONS
+//////////////////////////////////////////////////////////////
+
+// Question structure
 type Question struct {
-	Text          string
-	Options       []string // 3) Slices: Options are a slice because length can vary
-	CorrectAnswer int
+	Text          string   `json:"text"`
+	Options       []string `json:"options"`
+	CorrectAnswer int      `json:"correct_answer"`
 }
 
-// 4) Structs: specific to the user's session
+// UserSession structure
 type UserSession struct {
-	Name  string
-	Score int
+	Name         string `json:"name"`
+	PasswordHash string `json:"password_hash"`
+	Score        int    `json:"score"`
 }
+
+//////////////////////////////////////////////////////////////
+// 2️⃣ ERROR HANDLING HELPER
+//////////////////////////////////////////////////////////////
+
+func checkError(err error) {
+	if err != nil {
+		fmt.Println("Error:", err)
+		os.Exit(1)
+	}
+}
+
+//////////////////////////////////////////////////////////////
+// 3️⃣ SAVE SESSION (MARSHALING)
+//////////////////////////////////////////////////////////////
+
+func saveSession(session *UserSession) error {
+	data, err := json.MarshalIndent(session, "", "  ")
+	if err != nil {
+		return err
+	}
+
+	err = os.WriteFile("session.json", data, 0644)
+	return err
+}
+
+//////////////////////////////////////////////////////////////
+// 4️⃣ LOAD QUIZ DATA (UNMARSHALING)
+//////////////////////////////////////////////////////////////
+
+func loadQuizData() (map[string][]Question, error) {
+
+	file, err := os.ReadFile("quiz.json")
+	if err != nil {
+		return nil, err
+	}
+
+	var quizData map[string][]Question
+	err = json.Unmarshal(file, &quizData)
+	if err != nil {
+		return nil, err
+	}
+
+	return quizData, nil
+}
+
+//////////////////////////////////////////////////////////////
+// 5️⃣ PASSWORD HASHING (BCRYPT)
+//////////////////////////////////////////////////////////////
+
+func hashPassword(password string) (string, error) {
+	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	return string(bytes), err
+}
+
+func checkPassword(hash, password string) error {
+	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
+}
+
+//////////////////////////////////////////////////////////////
+// MAIN FUNCTION
+//////////////////////////////////////////////////////////////
 
 func main() {
-	// 1) Variables: Declare specific variables
-	var session UserSession
+
 	reader := bufio.NewReader(os.Stdin)
 
-	fmt.Println("Welcome to the Ultimate Movie Quiz!")
+	fmt.Println("===== Ultimate Movie Quiz =====")
+
+	// Using POINTER for session
+	session := &UserSession{}
+
+	//////////////////////////////////////////////////////////////
+	// USER REGISTRATION
+	//////////////////////////////////////////////////////////////
+
 	fmt.Print("Enter your name: ")
-	name, _ := reader.ReadString('\n')
+	name, err := reader.ReadString('\n')
+	checkError(err)
+
 	session.Name = strings.TrimSpace(name)
 	session.Score = 0
 
-	// 3) Arrays: Fixed number of genres
-	var genres [3]string = [3]string{"Sci-Fi", "Action", "Comedy"}
+	fmt.Print("Enter password: ")
+	pass, err := reader.ReadString('\n')
+	checkError(err)
 
-	// 4) Maps: Map genre string to a slice of Questions
-	quizData := make(map[string][]Question)
+	pass = strings.TrimSpace(pass)
 
-	// Initialize data (Slices within the map)
-	quizData["Sci-Fi"] = []Question{
-		{
-			Text:          "Who directed 'Inception'?",
-			Options:       []string{"1. Spielberg", "2. Nolan", "3. Cameron", "4. Lucas"},
-			CorrectAnswer: 2,
-		},
-		{
-			Text:          "What is the name of the AI in '2001: A Space Odyssey'?",
-			Options:       []string{"1. TARS", "2. HAL 9000", "3. Skynet", "4. Cortana"},
-			CorrectAnswer: 2,
-		},
-	}
-	quizData["Action"] = []Question{
-		{
-			Text:          "Who played John Wick?",
-			Options:       []string{"1. Keanu Reeves", "2. Tom Cruise", "3. Brad Pitt", "4. Pierce Brosnan"},
-			CorrectAnswer: 1,
-		},
-		{
-			Text:          "In 'Die Hard', where does the action take place?",
-			Options:       []string{"1. Nakatomi Plaza", "2. Empire State Building", "3. Burj Khalifa", "4. The Pentagon"},
-			CorrectAnswer: 1,
-		},
-	}
-	quizData["Comedy"] = []Question{
-		{
-			Text:          "Who is the lead actor in 'Ace Ventura'?",
-			Options:       []string{"1. Adam Sandler", "2. Jim Carrey", "3. Ben Stiller", "4. Steve Carell"},
-			CorrectAnswer: 2,
-		},
-	}
+	// Hash password using bcrypt
+	hashedPass, err := hashPassword(pass)
+	checkError(err)
+
+	session.PasswordHash = hashedPass
+
+	fmt.Println("User registered successfully!\n")
+
+	//////////////////////////////////////////////////////////////
+	// LOAD QUIZ DATA (UNMARSHAL)
+	//////////////////////////////////////////////////////////////
+
+	quizData, err := loadQuizData()
+	checkError(err)
+
+	//////////////////////////////////////////////////////////////
+	// GENRES ARRAY
+	//////////////////////////////////////////////////////////////
+
+	var genres = []string{"Sci-Fi", "Action", "Comedy"}
+
+	//////////////////////////////////////////////////////////////
+	// MAIN GAME LOOP
+	//////////////////////////////////////////////////////////////
 
 	for {
-		// 2) Control Flow: Loop for the main menu
-		fmt.Printf("\nHello %s, please select a genre (or type 'exit' to quit):\n", session.Name)
-		
-		// 2) Control Flow: Range loop over Array
+
+		fmt.Printf("\nHello %s! Select Genre (or type exit):\n", session.Name)
+
 		for i, g := range genres {
 			fmt.Printf("%d. %s\n", i+1, g)
 		}
 
 		fmt.Print("Choice: ")
-		input, _ := reader.ReadString('\n')
+		input, err := reader.ReadString('\n')
+		checkError(err)
+
 		input = strings.TrimSpace(input)
 
 		if strings.ToLower(input) == "exit" {
 			break
 		}
 
-		var selectedGenre string
-		// 2) Control Flow: Switch statement
-		switch input {
-		case "1", "Sci-Fi":
-			selectedGenre = "Sci-Fi"
-		case "2", "Action":
-			selectedGenre = "Action"
-		case "3", "Comedy":
-			selectedGenre = "Comedy"
-		default:
-			fmt.Println("Invalid selection, please try again.")
+		choice, err := strconv.Atoi(input)
+		if err != nil || choice < 1 || choice > len(genres) {
+			fmt.Println("Invalid input. Please enter valid number.")
 			continue
 		}
 
-		fmt.Printf("\nStarting %s Quiz...\n", selectedGenre)
+		selectedGenre := genres[choice-1]
 		questions := quizData[selectedGenre]
-		
-		// 2) Control Flow: Iterate over Slice of questions
+
+		fmt.Printf("\nStarting %s Quiz...\n", selectedGenre)
+
 		for i, q := range questions {
+
 			fmt.Printf("\nQ%d: %s\n", i+1, q.Text)
+
 			for _, opt := range q.Options {
 				fmt.Println(opt)
 			}
 
-			fmt.Print("Your Answer (1-4): ")
-			ansStr, _ := reader.ReadString('\n')
+			fmt.Print("Your Answer: ")
+			ansStr, err := reader.ReadString('\n')
+			checkError(err)
+
 			ansStr = strings.TrimSpace(ansStr)
-			
-			// Simple conversion for demo purposes (assuming valid int input for now, or handling string match)
-			// Using switch for answer checking
-			var ansInt int
-			fmt.Sscanf(ansStr, "%d", &ansInt)
+
+			ansInt, err := strconv.Atoi(ansStr)
+			if err != nil {
+				fmt.Println("Please enter a valid number.")
+				continue
+			}
 
 			if ansInt == q.CorrectAnswer {
 				fmt.Println("Correct!")
 				session.Score += 10
 			} else {
-				fmt.Println("Wrong answer.")
+				fmt.Println("Wrong!")
 			}
 		}
 	}
 
+	//////////////////////////////////////////////////////////////
+	// SAVE SESSION (MARSHAL TO JSON)
+	//////////////////////////////////////////////////////////////
+
+	err = saveSession(session)
+	checkError(err)
+
 	fmt.Printf("\nGame Over! Final Score for %s: %d\n", session.Name, session.Score)
+	fmt.Println("Session saved to session.json")
 }
