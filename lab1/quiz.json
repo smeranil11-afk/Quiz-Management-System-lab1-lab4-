@@ -1,0 +1,85 @@
+{
+  "Sci-Fi": [
+    {
+      "text": "Who directed Inception?",
+      "options": ["1. Steven Spielberg", "2. Christopher Nolan", "3. James Cameron", "4. George Lucas"],
+      "correct_answer": 2
+    },
+    {
+      "text": "What is the name of the AI in 2001: A Space Odyssey?",
+      "options": ["1. TARS", "2. HAL 9000", "3. Skynet", "4. Ultron"],
+      "correct_answer": 2
+    },
+    {
+      "text": "Which planet is home to the Na'vi in Avatar?",
+      "options": ["1. Mars", "2. Pandora", "3. Krypton", "4. Endor"],
+      "correct_answer": 2
+    },
+    {
+      "text": "Who played Neo in The Matrix?",
+      "options": ["1. Keanu Reeves", "2. Brad Pitt", "3. Tom Cruise", "4. Will Smith"],
+      "correct_answer": 1
+    },
+    {
+      "text": "What year was Back to the Future released?",
+      "options": ["1. 1982", "2. 1985", "3. 1990", "4. 1995"],
+      "correct_answer": 2
+    }
+  ],
+
+  "Action": [
+    {
+      "text": "Who played John Wick?",
+      "options": ["1. Keanu Reeves", "2. Tom Cruise", "3. Brad Pitt", "4. Pierce Brosnan"],
+      "correct_answer": 1
+    },
+    {
+      "text": "In Die Hard, where does the action take place?",
+      "options": ["1. Nakatomi Plaza", "2. Empire State Building", "3. Burj Khalifa", "4. The Pentagon"],
+      "correct_answer": 1
+    },
+    {
+      "text": "Who directed Mad Max: Fury Road?",
+      "options": ["1. Zack Snyder", "2. George Miller", "3. Ridley Scott", "4. Michael Bay"],
+      "correct_answer": 2
+    },
+    {
+      "text": "Which actor plays Ethan Hunt in Mission: Impossible?",
+      "options": ["1. Matt Damon", "2. Chris Evans", "3. Tom Cruise", "4. Hugh Jackman"],
+      "correct_answer": 3
+    },
+    {
+      "text": "What is the name of Thor's hammer?",
+      "options": ["1. Stormbreaker", "2. Mjolnir", "3. Excalibur", "4. Gungnir"],
+      "correct_answer": 2
+    }
+  ],
+
+  "Comedy": [
+    {
+      "text": "Who is the lead actor in Ace Ventura?",
+      "options": ["1. Adam Sandler", "2. Jim Carrey", "3. Ben Stiller", "4. Steve Carell"],
+      "correct_answer": 2
+    },
+    {
+      "text": "Which comedy movie features a bachelor party in Las Vegas?",
+      "options": ["1. Superbad", "2. The Hangover", "3. Step Brothers", "4. The Mask"],
+      "correct_answer": 2
+    },
+    {
+      "text": "Who played Michael Scott in The Office (US)?",
+      "options": ["1. Steve Carell", "2. Rainn Wilson", "3. John Krasinski", "4. Will Ferrell"],
+      "correct_answer": 1
+    },
+    {
+      "text": "Which actor is known for the movie Mr. Bean?",
+      "options": ["1. Rowan Atkinson", "2. Eddie Murphy", "3. Jim Carrey", "4. Bill Murray"],
+      "correct_answer": 1
+    },
+    {
+      "text": "Which movie features the character 'Alan' played by Zach Galifianakis?",
+      "options": ["1. Step Brothers", "2. The Hangover", "3. Dodgeball", "4. Tropic Thunder"],
+      "correct_answer": 2
+    }
+  ]
+}
